@@ -1,4 +1,4 @@
-FROM ros:humble-ros-core
+FROM ros:jazzy-ros-core
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -17,7 +17,8 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends \
     apt-transport-https \
     ca-certificates \
     gnupg \
-    lsb-release
+    lsb-release \
+    ros-jazzy-rqt-*
 
 # Set workspace
 WORKDIR /schunk_mechatronic_gripper
@@ -35,14 +36,14 @@ RUN rosdep init || true && \
     rosdep install --from-paths /schunk_mechatronic_gripper/src --ignore-src -y
 
 # Install Python packages
-RUN pip install -e /schunk_mechatronic_gripper/src/schunk_gripper_library && \
-    pip install -e /schunk_mechatronic_gripper/src/schunk_gripper_dummy
+RUN pip install --break-system-packages -e /schunk_mechatronic_gripper/src/schunk_gripper_library && \
+    pip install --break-system-packages -e /schunk_mechatronic_gripper/src/schunk_gripper_dummy
 
 # Build ROS workspace
-RUN /bin/bash -c "source /opt/ros/humble/setup.bash && colcon build"
+RUN /bin/bash -c "source /opt/ros/jazzy/setup.bash && colcon build"
 
 # Ensure workspace is sourced in every shell
-RUN echo 'source /opt/ros/humble/setup.bash' >> /etc/bash.bashrc && \
+RUN echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc && \
     echo 'source /schunk_mechatronic_gripper/install/setup.bash' >> /etc/bash.bashrc
 
 # Clean up apt cache

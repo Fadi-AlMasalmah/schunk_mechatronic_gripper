@@ -1,0 +1,27 @@
+services:
+  schunk_gripper:
+    build:
+      context: .
+    image: schunk_gripper:latest
+    container_name: schunk_egu_driver
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - XAUTHORITY=/tmp/.docker.xauth
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    # command: >
+    #   bash -c "source /opt/ros/jazzy/setup.bash && source install/setup.bash && ros2 launch schunk_gripper_driver driver.launch.py  headless:=false  host:=192.168.0.100  port:=80"
+    stdin_open: true # Equivalent to the -i flag
+    tty: true # Equivalent to the -t flag
+    volumes:
+      # Mount shared memory for ROS
+      - /dev/shm:/dev/shm:rw
+      # Mount X11 socket for GUI
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Mount Xauthority for GUI
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+    # Optional: Uncomment the following lines if you ever switch to a Modbus serial connection
+    #   - /dev:/dev
+    # privileged: true
